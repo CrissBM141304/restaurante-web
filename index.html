@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Menú AIMA Glamping</title>
+<style>
+body{
+    font-family: Arial;
+    background:#f5f5f5;
+}
+.container{
+    max-width:800px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+h2{
+    color:#0a4d3c;
+}
+.item{
+    display:flex;
+    justify-content:space-between;
+    margin:10px 0;
+}
+button{
+    background:#0a4d3c;
+    color:white;
+    border:none;
+    padding:5px 10px;
+    border-radius:5px;
+}
+.carrito{
+    margin-top:20px;
+    padding:10px;
+    background:#eee;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🍽️ Menú AIMA Glamping</h1>
+
+<h2>Alimentos</h2>
+
+<div class="item">
+<span>Arroz frito japonés - $80</span>
+<button onclick="agregar('Arroz frito japonés',80)">Agregar</button>
+</div>
+
+<div class="item">
+<span>Sándwich regional - $90</span>
+<button onclick="agregar('Sándwich regional',90)">Agregar</button>
+</div>
+
+<div class="item">
+<span>Pizza pepperoni - $140</span>
+<button onclick="agregar('Pizza pepperoni',140)">Agregar</button>
+</div>
+
+<h2>Bebidas</h2>
+
+<div class="item">
+<span>Café - $40</span>
+<button onclick="agregar('Café',40)">Agregar</button>
+</div>
+
+<div class="item">
+<span>Refresco - $40</span>
+<button onclick="agregar('Refresco',40)">Agregar</button>
+</div>
+
+<div class="carrito">
+<h3>🛒 Pedido</h3>
+<ul id="lista"></ul>
+<p>Total: $<span id="total">0</span></p>
+
+<button onclick="enviarPedido()">Ordenar por WhatsApp</button>
+</div>
+
+</div>
+
+<script>
+let carrito = [];
+let total = 0;
+
+function agregar(nombre, precio){
+    carrito.push({nombre, precio});
+    total += precio;
+    render();
+}
+
+function render(){
+    let lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    carrito.forEach(p=>{
+        let li = document.createElement("li");
+        li.textContent = p.nombre + " - $" + p.precio;
+        lista.appendChild(li);
+    });
+
+    document.getElementById("total").textContent = total;
+}
+
+function enviarPedido(){
+    let mensaje = "Pedido AIMA:%0A";
+
+    carrito.forEach(p=>{
+        mensaje += "- " + p.nombre + "%0A";
+    });
+
+    mensaje += "Total: $" + total;
+
+    // TU NÚMERO AQUÍ
+    let telefono = "522281317981";
+
+    window.open(`https://wa.me/${telefono}?text=${mensaje}`);
+
+    // enviar a backend
+    fetch("http://localhost:5000/pedido", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({carrito, total})
+    });
+}
+</script>
+
+</body>
+</html>
